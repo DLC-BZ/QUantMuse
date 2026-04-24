@@ -21,6 +21,7 @@ import json
 # commands from unpredictable working directories).
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 STATIC_DIR = os.path.join(REPO_ROOT, "static")
+FRONTEND_DIR = os.path.join(REPO_ROOT, "Frontend")
 
 # Import our trading system modules
 try:
@@ -95,12 +96,20 @@ class APIServer:
         # Setup routes
         self._setup_routes()
 
-        # Mount static files for frontend (use absolute path so the mount
-        # succeeds regardless of the process working directory).
+        # Mount legacy static assets used by the older Bootstrap prototype.
         if os.path.isdir(STATIC_DIR):
             self.app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
         else:
             self.logger.warning("Static directory not found at %s; skipping mount", STATIC_DIR)
+
+        # Mount the EliosPrime React frontend at "/". StaticFiles(html=True)
+        # serves Frontend/index.html for "/" and any directory request. This
+        # is registered AFTER all /api/* routes and after the /static mount,
+        # so FastAPI still matches those first.
+        if os.path.isdir(FRONTEND_DIR):
+            self.app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+        else:
+            self.logger.warning("Frontend directory not found at %s; skipping mount", FRONTEND_DIR)
     
     def _initialize_components(self):
         """Initialize trading system components"""
@@ -125,28 +134,10 @@ class APIServer:
     
     def _setup_routes(self):
         """Setup API routes"""
-        
-        @self.app.get("/", response_class=HTMLResponse)
-        async def root():
-            """Serve the main dashboard page"""
-            return """
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Trading System Dashboard</title>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-                <link href="https://cdn.jsdelivr.net/npm/boxicons@2.0.7/css/boxicons.min.css" rel="stylesheet">
-            </head>
-            <body>
-                <div id="app"></div>
-                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-                <script src="/static/js/app.js"></script>
-            </body>
-            </html>
-            """
-        
+
+        # Note: "/" is served by the Frontend static mount registered in
+        # __init__ (StaticFiles with html=True returns Frontend/index.html).
+
         @self.app.get("/api/health")
         async def health_check():
             """Health check endpoint"""
