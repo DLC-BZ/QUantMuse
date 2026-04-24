@@ -7,14 +7,20 @@ Provides RESTful API endpoints for web management interface
 from fastapi import FastAPI, HTTPException, Depends, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, FileResponse
 from pydantic import BaseModel
 from typing import Dict, List, Any, Optional
 import uvicorn
 import logging
+import os
 from datetime import datetime, timedelta
 import asyncio
 import json
+
+# Resolve repo root so static / templates load regardless of CWD (Railway runs
+# commands from unpredictable working directories).
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+STATIC_DIR = os.path.join(REPO_ROOT, "static")
 
 # Import our trading system modules
 try:
@@ -71,24 +77,30 @@ class APIServer:
             version="1.0.0"
         )
         self.logger = logging.getLogger(__name__)
-        
+
         # Initialize trading system components
         self._initialize_components()
-        
-        # Setup CORS
+
+        # CORS origins from env (comma-separated) or wildcard for dev.
+        cors_origins_env = os.getenv("CORS_ORIGINS", "*")
+        cors_origins = [o.strip() for o in cors_origins_env.split(",") if o.strip()]
         self.app.add_middleware(
             CORSMiddleware,
-            allow_origins=["*"],  # In production, specify actual origins
+            allow_origins=cors_origins,
             allow_credentials=True,
             allow_methods=["*"],
             allow_headers=["*"],
         )
-        
+
         # Setup routes
         self._setup_routes()
-        
-        # Mount static files for frontend
-        self.app.mount("/static", StaticFiles(directory="static"), name="static")
+
+        # Mount static files for frontend (use absolute path so the mount
+        # succeeds regardless of the process working directory).
+        if os.path.isdir(STATIC_DIR):
+            self.app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+        else:
+            self.logger.warning("Static directory not found at %s; skipping mount", STATIC_DIR)
     
     def _initialize_components(self):
         """Initialize trading system components"""
@@ -336,14 +348,22 @@ class APIServer:
             self.app,
             host=self.host,
             port=self.port,
-            debug=debug,
             log_level="info"
         )
 
+
+def create_app() -> FastAPI:
+    """ASGI factory used by `uvicorn data_service.web.api_server:create_app --factory`."""
+    return APIServer().app
+
+
 def main():
-    """Main function to run the API server"""
-    server = APIServer()
-    server.run(debug=True)
+    """Main function to run the API server."""
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "8000"))
+    server = APIServer(host=host, port=port)
+    server.run()
+
 
 if __name__ == "__main__":
-    main() 
+    main()

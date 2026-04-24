@@ -12,21 +12,25 @@ from fastapi.responses import HTMLResponse
 from datetime import datetime
 import os
 
+REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(REPO_ROOT, "static")
+
 # Create a simple FastAPI app
 app = FastAPI(title="Trading System", version="1.0.0")
 
 # Add CORS middleware
+cors_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Mount static files
-if os.path.exists("static"):
-    app.mount("/static", StaticFiles(directory="static"), name="static")
+# Mount static files (absolute path so CWD doesn't matter on Railway)
+if os.path.isdir(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 @app.get("/", response_class=HTMLResponse)
 async def root():
@@ -237,9 +241,11 @@ async def get_system_status():
     }
 
 if __name__ == "__main__":
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "8000"))
     print("🚀 Starting Simple Trading System Web Interface...")
-    print("📊 Web interface will be available at http://localhost:8000")
+    print(f"📊 Listening on http://{host}:{port}")
     print("⏹️  Press Ctrl+C to stop the server")
     print("-" * 50)
-    
-    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info") 
+
+    uvicorn.run(app, host=host, port=port, log_level="info")
