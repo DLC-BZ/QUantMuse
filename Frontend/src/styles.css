@@ -78,6 +78,64 @@
 
 /* ── Density ─────────────────────────────────────────────────────────────── */
 #root[data-density="compact"] { --gap: 10px; --pad: 12px; }
+
+/* ── Auto dark mode (prefers-color-scheme: dark) ─────────────────────────── */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Greyscale base */
+    --bg:        #0B0D10;
+    --surface:   #1A1C1F;
+    --surface-2: #16181B;
+    --surface-3: #202327;
+
+    /* Ink (lightens on dark) */
+    --ink:    #F5F5F7;
+    --ink-2:  #D2D2D7;
+    --ink-3:  #98989F;
+    --ink-4:  #6E6E73;
+    --ink-5:  #48484A;
+
+    /* Strokes — subtle on dark */
+    --stroke:    #2C2C2E;
+    --stroke-2:  #232427;
+    --stroke-3:  #1C1D1F;
+    --hatch:     #2C2C2E;
+
+    /* Surfaces */
+    --pill-bg:   #232527;
+    --tile-bg:   #1A1C1F;
+
+    /* Semantic — brighter on dark for AAA contrast */
+    --pos:      #34D399;
+    --pos-bg:   rgba(52,211,153,0.14);
+    --neg:      #F87171;
+    --neg-bg:   rgba(248,113,113,0.14);
+    --warn:     #FBBF24;
+    --warn-bg:  rgba(251,191,36,0.14);
+
+    /* Default page accent (no data-accent) */
+    --page-accent:     #E5E7EB;
+    --page-accent-soft:rgba(255,255,255,0.08);
+    --page-accent-ink: #F5F5F7;
+
+    /* Shadows — deeper since the canvas is dark */
+    --shadow-0: 0 1px 0 rgba(0,0,0,0.5);
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.5), 0 1px 1px rgba(0,0,0,0.3);
+    --shadow-2: 0 4px 14px rgba(0,0,0,0.55), 0 2px 4px rgba(0,0,0,0.3);
+    --shadow-3: 0 12px 32px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.35);
+  }
+
+  /* Per-page accents — brighten the leaf shades + soft + ink so they read on dark */
+  #root[data-accent="indigo"]  { --page-accent:#818CF8; --page-accent-soft:rgba(129,140,248,0.18); --page-accent-ink:#C7D2FE; }
+  #root[data-accent="teal"]    { --page-accent:#2DD4BF; --page-accent-soft:rgba(45,212,191,0.18);  --page-accent-ink:#99F6E4; }
+  #root[data-accent="amber"]   { --page-accent:#FBBF24; --page-accent-soft:rgba(251,191,36,0.18);  --page-accent-ink:#FDE68A; }
+  #root[data-accent="violet"]  { --page-accent:#A78BFA; --page-accent-soft:rgba(167,139,250,0.18); --page-accent-ink:#DDD6FE; }
+  #root[data-accent="sky"]     { --page-accent:#38BDF8; --page-accent-soft:rgba(56,189,248,0.18);  --page-accent-ink:#BAE6FD; }
+  #root[data-accent="emerald"] { --page-accent:#34D399; --page-accent-soft:rgba(52,211,153,0.18);  --page-accent-ink:#A7F3D0; }
+  #root[data-accent="rose"]    { --page-accent:#FB7185; --page-accent-soft:rgba(251,113,133,0.18); --page-accent-ink:#FECDD3; }
+  #root[data-accent="slate"]   { --page-accent:#94A3B8; --page-accent-soft:rgba(148,163,184,0.16); --page-accent-ink:#CBD5E1; }
+}
 #root[data-density="default"] { --gap: 14px; --pad: 18px; }
 #root[data-density="cozy"]    { --gap: 20px; --pad: 24px; }
 
