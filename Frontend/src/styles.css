@@ -915,3 +915,129 @@ h4 { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
   .brand, .search { display: none; }
   .sym-meta { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ── Tablet (≤900px) ───────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+
+  .grid.cols-12 { grid-template-columns: repeat(6, 1fr); }
+  .span-7, .span-8, .span-9 { grid-column: span 6; }
+  .span-4, .span-5         { grid-column: span 6; }
+
+  .sym-meta { grid-template-columns: repeat(3, 1fr); }
+
+  .pagehead h1 { font-size: 22px; }
+  .pagehead .right { gap: 6px; }
+}
+
+/* ── Phone (≤640px) ────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .app { padding: 10px 12px 64px; }
+
+  /* Topbar — compress, allow nav scroll, drop the chip */
+  .topbar { gap: 6px; padding-inline: 10px; }
+  .logo { width: 24px; height: 24px; font-size: 12px; }
+  .chip { display: none; }
+
+  .pillnav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pillnav::-webkit-scrollbar { display: none; }
+  .pillnav .pill {
+    padding: 4px 10px;
+    font-size: 11px;
+    flex: 0 0 auto;
+  }
+
+  /* Sub-nav — kill the absolute centering; allow horizontal scroll */
+  .subnav-wrap { overflow-x: auto; }
+  .subnav-wrap .subnav {
+    position: static !important;
+    transform: none !important;
+    top: auto !important;
+    left: auto !important;
+    border-radius: 0 0 16px 16px;
+    padding: 5px 10px 6px;
+  }
+  .subtab { padding: 0 10px; height: 24px; font-size: 11.5px; flex: 0 0 auto; }
+
+  /* Page head — title above buttons */
+  .pagehead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    position: relative;
+  }
+  .pagehead h1 { font-size: 20px; }
+  .pagehead .sub { font-size: 12px; }
+  .pagehead .right {
+    position: absolute;
+    top: 0;
+    right: 0;
+    gap: 4px;
+  }
+  .pagehead .right .btn.sm.ghost {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  /* KPI row — 2x2 with hero spanning the top */
+  .kpi-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-card { padding: 10px 12px; }
+  .kpi-card .kpi-value { font-size: 18px; }
+  .kpi-card .kpi-label { font-size: 10px; }
+  .kpi-card .kpi-delta { font-size: 11px; }
+  .kpi-card.hero { grid-column: span 2; }
+
+  /* Bento grids — everything stacks */
+  .grid.cols-12,
+  .grid.cols-6,
+  .grid.cols-4,
+  .grid.cols-3,
+  .grid.cols-2 { grid-template-columns: 1fr; }
+  .span-2, .span-3, .span-4, .span-5,
+  .span-6, .span-7, .span-8, .span-9, .span-12 { grid-column: span 1; }
+
+  /* Tile — tighter, allow head to wrap */
+  .tile { padding: 12px; border-radius: 14px; }
+  .tile-head { flex-wrap: wrap; gap: 6px; }
+  .tile-right { width: 100%; }
+
+  /* Segment control (1D/1W/…) — horizontal scroll */
+  .seg {
+    align-self: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg .opt { flex: 0 0 auto; padding: 4px 8px; font-size: 11px; }
+
+  /* AI brief */
+  .ai-brief { padding: 12px; font-size: 12.5px; border-radius: 14px; }
+
+  /* Symbol fundamentals on Market screen */
+  .sym-meta { grid-template-columns: repeat(2, 1fr); }
+
+  /* Tables — horizontal scroll instead of column squish */
+  .tile > .dtable,
+  .dtable {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    min-width: 100%;
+  }
+  .dtable thead, .dtable tbody, .dtable tr {
+    display: table;
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+  }
+  .dtable th, .dtable td { padding: 6px 8px; font-size: 11.5px; }
+}
