@@ -1040,4 +1040,22 @@ h4 { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
     table-layout: auto;
   }
   .dtable th, .dtable td { padding: 6px 8px; font-size: 11.5px; }
+
+  /* .split layouts (AI / Backtests Run / Market) — stack vertically */
+  .split,
+  .split.wide-right,
+  .split.narrow-right,
+  .split.sidebar-left { grid-template-columns: 1fr !important; }
+
+  /* Portfolio "kpi-row" uses an inline style="grid-template-columns:repeat(4,1fr)"
+     that beats the class rule. Use !important to win specificity. */
+  .kpi-row { grid-template-columns: 1fr 1fr !important; }
+}
+
+/* Tablet override for inline 4-col KPI row used on the Portfolio screen. */
+@media (max-width: 900px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr) !important; }
+  .split,
+  .split.wide-right,
+  .split.narrow-right { grid-template-columns: 1fr !important; }
 }
