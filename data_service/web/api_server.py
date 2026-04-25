@@ -241,7 +241,7 @@ class APIServer:
             try:
                 self.logger.info(f"AI analysis request: {request.analysis_type}")
                 
-                if request.analysis_type == "sentiment":
+                if request.analysis_type == "sentiment" and getattr(self, "nlp_processor", None):
                     # Use NLP processor for sentiment analysis
                     processed = self.nlp_processor.preprocess_text(request.text)
                     result = {
