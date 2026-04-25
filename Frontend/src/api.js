@@ -36,6 +36,11 @@
 
   // ── ADAPTERS ──────────────────────────────────────────────────────────────
 
+  // Numeric coercion: screens call .toFixed() directly on many fields, so a
+  // null/undefined/NaN value crashes the whole React tree (white screen). Use
+  // _n() everywhere a numeric placeholder is needed.
+  const _n = (x, fallback = 0) => (typeof x === 'number' && isFinite(x)) ? x : fallback;
+
   function synthEquityCurve(totalValue, days = 90) {
     // TODO: replace with GET /api/portfolio/equity once backend exposes it.
     const base = totalValue || 1_000_000;
@@ -65,23 +70,23 @@
     return {
       asOf: new Date().toISOString(),
       kpis: {
-        portfolioValue: totalValue,
-        dailyPnl,
+        portfolioValue: _n(totalValue),
+        dailyPnl: _n(dailyPnl),
         dailyPnlPct: totalValue ? (dailyPnl / totalValue) * 100 : 0,
         openPositions: positions.length,
-        sharpe: null,
+        sharpe: 0,            // TODO: backend portfolio Sharpe
         cashPct: totalValue ? (cash / totalValue) * 100 : 0,
-        grossExposure: null,
-        netExposure: null,
+        grossExposure: 0,     // TODO: backend exposure metrics
+        netExposure: 0,
       },
       equityCurve: synthEquityCurve(totalValue),
       topMovers: positions
         .map(p => ({
           sym: p.symbol,
           name: p.symbol,
-          chg: null,
-          px: p.quantity ? p.value / p.quantity : null,
-          w: totalValue ? p.value / totalValue : 0,
+          chg: 0,                                             // TODO: day change
+          px: _n(p.quantity ? p.value / p.quantity : 0),
+          w: totalValue ? _n(p.value) / totalValue : 0,
         }))
         .sort((a, b) => (b.w || 0) - (a.w || 0))
         .slice(0, 7),
@@ -89,8 +94,8 @@
         name: s.name,
         status: 'live',
         pnl: 0,
-        sharpe: null,
-        dd: null,
+        sharpe: 0,
+        dd: 0,
       })),
       alerts: [],
       aiBrief: brief,
@@ -100,15 +105,15 @@
   function adaptPositions(portfolio) {
     const totalValue = portfolio?.total_value || 0;
     return (portfolio?.positions || []).map(p => {
-      const px = p.quantity ? p.value / p.quantity : null;
-      const pnl = p.pnl || 0;
+      const px = _n(p.quantity ? p.value / p.quantity : 0);
+      const pnl = _n(p.pnl);
       return {
         sym: p.symbol,
-        qty: p.quantity,
-        avg: null,
+        qty: _n(p.quantity),
+        avg: 0,           // TODO: backend cost basis
         px,
-        mv: p.value,
-        chg: null,
+        mv: _n(p.value),
+        chg: 0,           // TODO: day change
         pnl,
         pnlPct: p.value ? (pnl / p.value) * 100 : 0,
         w: totalValue ? p.value / totalValue : 0,
@@ -118,28 +123,31 @@
 
   function adaptSymbol(marketResp, sym) {
     const pts = marketResp?.data || [];
-    const last = pts[pts.length - 1]?.price ?? null;
-    const prev = pts[pts.length - 2]?.price ?? last;
-    const chg = last != null && prev != null ? last - prev : null;
-    const chgPct = chg != null && prev ? (chg / prev) * 100 : null;
+    const last = pts.length ? pts[pts.length - 1].price : 0;
+    const prev = pts.length > 1 ? pts[pts.length - 2].price : last;
+    const chg = _n(last - prev);
+    const chgPct = prev ? _n((chg / prev) * 100) : 0;
+    const prices = pts.map(p => p.price).filter(v => typeof v === 'number');
+    const minP = prices.length ? Math.min(...prices) : 0;
+    const maxP = prices.length ? Math.max(...prices) : 0;
     return {
       sym: marketResp?.symbol || sym,
       name: marketResp?.symbol || sym,
-      sector: null,
-      industry: null,
-      px: last,
+      sector: '—',
+      industry: '—',
+      px: _n(last),
       chg,
       chgPct,
-      dayLow: null,
-      dayHigh: null,
-      y52Low: null,
-      y52High: null,
-      mcap: null,
-      pe: null, pb: null, ps: null, div: null, divYield: null, eps: null, rev: null,
+      dayLow: _n(last),
+      dayHigh: _n(last),
+      y52Low: _n(minP),
+      y52High: _n(maxP),
+      mcap: 0,
+      pe: 0, pb: 0, ps: 0, div: 0, divYield: 0, eps: 0, rev: 0,
       candles: pts.map(p => ({
         t: p.date,
-        o: p.price, c: p.price, h: p.price, l: p.price,
-        v: null,
+        o: _n(p.price), c: _n(p.price), h: _n(p.price), l: _n(p.price),
+        v: 0,
       })),
       news: [],
     };
@@ -159,10 +167,10 @@
     return Object.entries(perf).map(([key, v]) => ({
       name: key[0].toUpperCase() + key.slice(1),
       cat: _FACTOR_CATS[key] || 'Factor',
-      ic: v?.ic ?? null,
-      ir: v?.ir ?? null,
-      t: null,
-      cov: null,
+      ic: _n(v?.ic),
+      ir: _n(v?.ir),
+      t: 0,
+      cov: 0,
       note: '',
     }));
   }
@@ -172,9 +180,9 @@
       name: s.name,
       tag: s.description || '',
       universe: '—',
-      sharpe: null,
-      cagr: null,
-      dd: null,
+      sharpe: 0,
+      cagr: 0,
+      dd: 0,
       status: 'live',
       rebalance: '—',
     }));
@@ -186,14 +194,14 @@
       id: 'bt-' + Date.now().toString().slice(-4),
       strategy: cfg?.strategy_name || r.strategy_name || 'Strategy',
       range: (cfg?.start_date || '') + ' → ' + (cfg?.end_date || ''),
-      sharpe: r.sharpe_ratio ?? null,
-      cagr: r.annualized_return != null ? r.annualized_return * 100 : null,
-      dd: r.max_drawdown != null ? r.max_drawdown * 100 : null,
-      winRate: r.win_rate ?? null,
-      trades: r.total_trades ?? null,
+      sharpe: _n(r.sharpe_ratio),
+      cagr: r.annualized_return != null ? _n(r.annualized_return * 100) : 0,
+      dd: r.max_drawdown != null ? _n(r.max_drawdown * 100) : 0,
+      winRate: _n(r.win_rate),
+      trades: _n(r.total_trades),
       ran: 'just now',
       status: resp?.status === 'success' ? 'done' : 'queued',
-      equityCurve: (r.equity_curve || []).map(p => ({ t: p.date, v: p.value })),
+      equityCurve: (r.equity_curve || []).map(p => ({ t: p.date, v: _n(p.value) })),
     };
   }
 
